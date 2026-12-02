@@ -57,7 +57,7 @@ def calc(n, m, uvcs)
 
         next if used_edges.dig(v, u2)
 
-        uvtc_by_c[c2] << [v, u2, tc + c2]
+        uvtc_by_c[c2] << [v, u2, tc + c2] # todo tcが一番大きいものを残せばいいはず
         pp(type: 'push', c: c2, u: v, v: u2, tc: tc + c2) if $debug
 
         max_tc = [tc + c2, max_tc].max
