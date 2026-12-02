@@ -5,7 +5,7 @@
 # acc s 
 
 
-require "ac-library-rb/priority_queue"
+# require "ac-library-rb/priority_queue"
 # require "ac-library-rb/segtree"
 # require "ac-library-rb/dsu"
 
@@ -23,6 +23,7 @@ def calc(n, m, uvcs)
   edge_2_nodes = {}
   pq_array = []
   cs = []
+  uvtc_by_c = {}
 
   uvcs.each.with_index do |(u, v, c), i|
     edge_2_nodes[u] ||= []
@@ -33,55 +34,40 @@ def calc(n, m, uvcs)
     pq_array << [v, u, c, c]
 
     cs << c
+    uvtc_by_c[c] ||= []
+    uvtc_by_c[c] << [u, v, c]
+    uvtc_by_c[c] << [v, u, c]
   end
 
+  cs.sort!
   max_tc = cs.max
 
-
-  pq = AcLibraryRb::PriorityQueue.new(pq_array) { |(u1, v1, c1, tc1), (u2, v2, c2, tc2)|
-    c1 == c2 ? tc1 > tc2 : c1 < c2
-  }
-  pq_length = pq_array.length
-
-
-  # nodes.sort_by! { |i, u, v, c| c }
-
-  # pp(edge_2_nodes:) if $debug
-
   used_edges = {}
-  pq_length_max = pq_length
-  pq_count = 0
 
-  while !pq.empty?
-    pq_count += 1
-    u, v, c, tc = pq.pop
-    pq_length -= 1
-    pp(u:, v:, c:, tc:) if $debug
-    next if used_edges.dig(u, v)
-    used_edges[u] ||= {}
-    used_edges[u][v] = true
-    pp('next') if $debug
+  cs.each do |c|
+    pp(c:) if $debug
 
-    edge_2_nodes[v].each do |u2, v2, c2|
-      next unless c < c2
+    uvtcs = uvtc_by_c[c].sort_by { |u, v, tc| -tc }
+    uvtcs.each do |u, v, tc|
+      pp(u:, v:, tc:) if $debug
+      next if used_edges.dig(u, v)
+      used_edges[u] ||= {}
+      used_edges[u][v] = true
+      pp('next') if $debug
 
-      v3 = (u2 == v ? v2 : u2)
-      next if used_edges.dig(v, v3)
+      edge_2_nodes[v].each do |u2, v2, c2|
+        next unless c < c2
 
-      pq << [v, v3, c2, tc + c2]
-      pq_length += 1
-      pp(type: 'push', u: v, v: v3, c: c2, tc: tc + c2) if $debug
+        v3 = (u2 == v ? v2 : u2)
+        next if used_edges.dig(v, v3)
 
-      max_tc = [tc + c2, max_tc].max
+        uvtc_by_c[c2] << [v, v3, tc + c2]
+        pp(type: 'push', c: c2, u: v, v: v3, tc: tc + c2) if $debug
+
+        max_tc = [tc + c2, max_tc].max
+      end
     end
-
-    pp(used_edges:) if $debug
-
-    pq_length_max = [pq_length_max, pq_length].max
   end
-
-  pp(pq_count:) if $debug
-  pp(pq_length_max:) if $debug
 
   max_tc
 end
