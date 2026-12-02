@@ -38,17 +38,24 @@ def calc(n, m, uvcs)
   max_tc = cs.max
 
 
-  pq = AcLibraryRb::PriorityQueue.new(pq_array) {|(u1, v1, c1, tc1), (u2, v2, c2, tc2)| c1 == c2 ? tc1 > tc2 : c1 < c2 }
+  pq = AcLibraryRb::PriorityQueue.new(pq_array) { |(u1, v1, c1, tc1), (u2, v2, c2, tc2)|
+    c1 == c2 ? tc1 > tc2 : c1 < c2
+  }
+  pq_length = pq_array.length
 
 
   # nodes.sort_by! { |i, u, v, c| c }
 
-  pp(edge_2_nodes:) if $debug
+  # pp(edge_2_nodes:) if $debug
 
   used_edges = {}
+  pq_length_max = pq_length
+  pq_count = 0
 
   while !pq.empty?
+    pq_count += 1
     u, v, c, tc = pq.pop
+    pq_length -= 1
     pp(u:, v:, c:, tc:) if $debug
     next if used_edges.dig(u, v)
     used_edges[u] ||= {}
@@ -62,11 +69,19 @@ def calc(n, m, uvcs)
       next if used_edges.dig(v, v3)
 
       pq << [v, v3, c2, tc + c2]
-      pp(type: 'push', u: u2, v: v2, c: c2, tc: tc + c2) if $debug
+      pq_length += 1
+      pp(type: 'push', u: v, v: v3, c: c2, tc: tc + c2) if $debug
 
       max_tc = [tc + c2, max_tc].max
     end
+
+    pp(used_edges:) if $debug
+
+    pq_length_max = [pq_length_max, pq_length].max
   end
+
+  pp(pq_count:) if $debug
+  pp(pq_length_max:) if $debug
 
   max_tc
 end
