@@ -26,9 +26,9 @@ def calc(n, m, uvcs)
 
   uvcs.sort_by { |u, v, c| c }.reverse.each do |u, v, c|
     edge_2_nodes[u] ||= []
-    edge_2_nodes[u] << [u, v, c]
+    edge_2_nodes[u] << [v, c]
     edge_2_nodes[v] ||= []
-    edge_2_nodes[v] << [u, v, c]
+    edge_2_nodes[v] << [u, c]
 
     cs << c
     uvtc_by_c[c] ||= []
@@ -36,12 +36,7 @@ def calc(n, m, uvcs)
     uvtc_by_c[c] << [v, u, c]
   end
 
-  # edge_2_nodes.each do |u, nodes|
-  #   nodes.sort_by! { |u, v, c| -c }
-  # end
-
-  # cs.sort!
-  max_tc = cs.max
+  max_tc = cs[0]
 
   used_edges = {}
 
@@ -56,15 +51,14 @@ def calc(n, m, uvcs)
       used_edges[u][v] = true
       pp('next') if $debug
 
-      edge_2_nodes[v].each do |u2, v2, c2|
+      edge_2_nodes[v].each do |u2, c2|
         # next unless c < c2
         break unless c < c2
 
-        v3 = (u2 == v ? v2 : u2)
-        next if used_edges.dig(v, v3)
+        next if used_edges.dig(v, u2)
 
-        uvtc_by_c[c2] << [v, v3, tc + c2]
-        pp(type: 'push', c: c2, u: v, v: v3, tc: tc + c2) if $debug
+        uvtc_by_c[c2] << [v, u2, tc + c2]
+        pp(type: 'push', c: c2, u: v, v: u2, tc: tc + c2) if $debug
 
         max_tc = [tc + c2, max_tc].max
       end
