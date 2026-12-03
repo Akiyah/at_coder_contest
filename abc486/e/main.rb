@@ -17,6 +17,24 @@ $debug = !ARGV[0].nil?
 
 T = STDIN.gets.chomp.to_i
 
+def calc_for_v(uvtc_by_c, edge_2_nodes, c, v, tc)
+  max_tc = 0
+  ucs = edge_2_nodes[v]
+  ucs.each do |u2, c2|
+    # return max_tc unless c < c2
+    next unless c < c2
+    next if tc + c2 <= (uvtc_by_c[c2].dig(v, u2) || 0)
+
+    uvtc_by_c[c2] ||= {}
+    uvtc_by_c[c2][v] ||= {}
+    uvtc_by_c[c2][v][u2] = tc + c2
+    pp(type: 'push', c: c2, u: v, v: u2, tc: tc + c2) if $debug
+
+    max_tc = [tc + c2, max_tc].max
+  end
+  max_tc
+end
+
 def calc(n, m, uvcs)
   max_tc = 0
 
@@ -47,20 +65,8 @@ def calc(n, m, uvcs)
     uvtcs.each do |u, v, tc|
       pp(u:, v:, tc:) if $debug
 
-
-      edge_2_nodes[v].each do |u2, c2|
-        # next unless c < c2
-        break unless c < c2
-
-        next if tc + c2 <= (uvtc_by_c[c2].dig(v, u2) || 0)
-
-        uvtc_by_c[c2] ||= {}
-        uvtc_by_c[c2][v] ||= {}
-        uvtc_by_c[c2][v][u2] = tc + c2
-        pp(type: 'push', c: c2, u: v, v: u2, tc: tc + c2) if $debug
-
-        max_tc = [tc + c2, max_tc].max
-      end
+      max_tc0 = calc_for_v(uvtc_by_c, edge_2_nodes, c, v, tc)
+      max_tc = [max_tc0, max_tc].max if max_tc0
     end
   end
 
