@@ -31,33 +31,32 @@ def calc(n, m, uvcs)
     edge_2_nodes[v] << [u, c]
 
     cs << c
-    uvtc_by_c[c] ||= []
-    uvtc_by_c[c] << [u, v, c]
-    uvtc_by_c[c] << [v, u, c]
+    uvtc_by_c[c] ||= {}
+    uvtc_by_c[c][u] ||= {}
+    uvtc_by_c[c][u][v] = c
+    uvtc_by_c[c][v] ||= {}
+    uvtc_by_c[c][v][u] = c
   end
 
   max_tc = cs[0]
 
-  used_edges = {}
-
   cs.reverse.each do |c|
     pp(c:) if $debug
 
-    uvtcs = uvtc_by_c[c].sort_by { |u, v, tc| -tc }
+    uvtcs = uvtc_by_c[c].map { |u, vtcs| vtcs.map { |v, tc| [u, v, tc] } }.flatten(1).sort_by { |u, v, tc| -tc }
     uvtcs.each do |u, v, tc|
       pp(u:, v:, tc:) if $debug
-      next if used_edges.dig(u, v)
-      used_edges[u] ||= {}
-      used_edges[u][v] = true
-      pp('next') if $debug
+
 
       edge_2_nodes[v].each do |u2, c2|
         # next unless c < c2
         break unless c < c2
 
-        next if used_edges.dig(v, u2)
+        next if tc + c2 <= (uvtc_by_c[c2].dig(v, u2) || 0)
 
-        uvtc_by_c[c2] << [v, u2, tc + c2] # todo tcが一番大きいものを残せばいいはず
+        uvtc_by_c[c2] ||= {}
+        uvtc_by_c[c2][v] ||= {}
+        uvtc_by_c[c2][v][u2] = tc + c2
         pp(type: 'push', c: c2, u: v, v: u2, tc: tc + c2) if $debug
 
         max_tc = [tc + c2, max_tc].max
