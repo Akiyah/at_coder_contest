@@ -17,17 +17,19 @@ $debug = !ARGV[0].nil?
 
 T = STDIN.gets.chomp.to_i
 
+M = 10 ** 6
+
 def calc_for_v(uvtc_by_c, edge_2_nodes, c, v, tc)
   max_tc = 0
   ucs = edge_2_nodes[v]
+  # return max_tc unless ucs
   ucs.each do |u2, c2|
     # return max_tc unless c < c2
     next unless c < c2
-    next if tc + c2 <= (uvtc_by_c[c2].dig(v, u2) || 0)
+    next if tc + c2 <= (uvtc_by_c[c2][v * M + u2] || 0)
 
-    uvtc_by_c[c2] ||= {}
-    uvtc_by_c[c2][v] ||= {}
-    uvtc_by_c[c2][v][u2] = tc + c2
+    # uvtc_by_c[c2] ||= {}
+    uvtc_by_c[c2][v * M + u2] = tc + c2
     pp(type: 'push', c: c2, u: v, v: u2, tc: tc + c2) if $debug
 
     max_tc = [tc + c2, max_tc].max
@@ -50,10 +52,8 @@ def calc(n, m, uvcs)
 
     cs << c
     uvtc_by_c[c] ||= {}
-    uvtc_by_c[c][u] ||= {}
-    uvtc_by_c[c][u][v] = c
-    uvtc_by_c[c][v] ||= {}
-    uvtc_by_c[c][v][u] = c
+    uvtc_by_c[c][u * M + v] = c
+    uvtc_by_c[c][v * M + u] = c
   end
 
   max_tc = cs[0]
@@ -61,7 +61,7 @@ def calc(n, m, uvcs)
   cs.reverse.each do |c|
     pp(c:) if $debug
 
-    uvtcs = uvtc_by_c[c].map { |u, vtcs| vtcs.map { |v, tc| [u, v, tc] } }.flatten(1).sort_by { |u, v, tc| -tc }
+    uvtcs = uvtc_by_c[c].map { |uv, tc| [uv / M, uv % M, tc] }.sort_by { |u, v, tc| -tc }
     uvtcs.each do |u, v, tc|
       pp(u:, v:, tc:) if $debug
 
