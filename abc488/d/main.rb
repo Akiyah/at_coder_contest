@@ -21,36 +21,26 @@ pp(N:, PS:) if $debug
 ps = PS.map { |p| p - 1 }
 pp(ps:) if $debug
 
+
+def calc2(ps)
+  N.times.map { |i| ps[ps[i]] }
+end
+
+
+
 def calc(ps)
   is = {}
-  N.times do |i|
-    is[i] = 1
+
+  18.times do
+    ps = calc2(ps)
   end
 
-  while true
-    is2 = {}
-    merged = false
-    is.each do |i, l|
-      p = ps[i]
-      if is2[p]
-        is2[p] += l
-        merged = true
-      else
-        is2[p] = l
-      end
-    end
-
-    if !merged
-      ans = 0
-      is2.each do |i, l|
-        ans += l * (l - 1) / 2
-      end
-      return ans
-    end
-
-    is = is2
-    pp(is:) if $debug
+  ans = 0
+  ps.tally.each do |p, l|
+    ans += l * (l  -1) / 2
   end
+
+  ans
 end
 
 
