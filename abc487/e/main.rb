@@ -47,16 +47,17 @@ def list_divide_by_b(na, qa, qb, qm)
   used_qb2s = {}
   list_all = []
   list_non_zero_b = []
-  is_non_zero_b = [0]
+  is_non_zero_b = []
 
-  qa2 = qa
-  qb2 = qb
-  qm2 = qm
-  i = 1
+  qa2 = 0
+  qb2 = 0
+  qm2 = 0
+  i = 0
+  x = (10 ** na)
   while true
-    qa2 = (qa2 * (10 ** na) + qa) % A
-    qb2 = (qb2 * (10 ** na) + qb) % B
-    qm2 = (qm2 * (10 ** na) + qm) % MOD
+    qa2 = (qa2 * x + qa) % A
+    qb2 = (qb2 * x + qb) % B
+    qm2 = (qm2 * x + qm) % MOD
     return [list_all, list_non_zero_b, is_non_zero_b] if used_qb2s[qa]
     used_qb2s[qb2] = true
 
@@ -71,7 +72,7 @@ def calc
 
   na, qa, qb, qm = first_divide_by_a()
   pp(na:, qa:, qb:, qm:) if $debug
-  return -1 if na == -1
+  return -1 if na == nil
 
   list_all, list_non_zero_b, is_non_zero_b = list_divide_by_b(na, qa, qb, qm)
   pp(list_all: list_all[..10], list_non_zero_b: list_non_zero_b[..10], is_non_zero_b: is_non_zero_b[..10]) if $debug
@@ -82,14 +83,9 @@ def calc
   l2 = list_non_zero_b.length
   pp(l1:, l2:) if $debug
 
-  p1 = K / l1
-  q1 = K % l1
-  p2 = q1 / l2
-  q2 = q1 % l2
-  pp(p1:, q1:, p2:, q2:) if $debug
-
-  pp(na * l1 * p2 + na * is_non_zero_b[q2]) if $debug
-  (10 ** (na * (l1 * p1 + p2) + na * is_non_zero_b[q2]) - 1) % MOD
+  l = na * ((K / l2) * l1 + is_non_zero_b[K % l2])
+  pp(l:) if $debug
+  (10.pow(l, MOD) - 1) % MOD
 end
 
 
