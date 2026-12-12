@@ -7,7 +7,6 @@
 
 # require "ac-library-rb/priority_queue"
 # require "ac-library-rb/segtree"
-require "ac-library-rb/dsu"
 
 # pq = AcLibraryRb::PriorityQueue.new
 
@@ -23,31 +22,28 @@ ps = PS.map { |p| p - 1 }
 pp(ps:) if $debug
 
 def calc(ps)
-  dsu = AcLibraryRb::DSU.new(N)
-
   is = {}
   N.times do |i|
-    is[i] = i
+    is[i] = 1
   end
 
   while true
     is2 = {}
     merged = false
-    is.each do |i, j|
+    is.each do |i, l|
       p = ps[i]
       if is2[p]
-        dsu.merge(is2[p], j)
+        is2[p] += l
         merged = true
       else
-        is2[p] = j
+        is2[p] = l
       end
     end
 
     if !merged
       ans = 0
-      dsu.groups.each do |group|
-        n = group.length
-        ans += n * (n - 1) / 2
+      is2.each do |i, l|
+        ans += l * (l - 1) / 2
       end
       return ans
     end
