@@ -45,24 +45,21 @@ end
 
 def list_divide_by_b(na, qa, qb, qm)
   used_qb2s = {}
-  list_all = []
-  list_non_zero_b = []
+  count_all = 0
+  count_non_zero_b = 0
   is_non_zero_b = []
 
-  qa2 = 0
   qb2 = 0
-  qm2 = 0
   i = 0
-  x = (10 ** na)
+  # x = (10 ** na)
+  xb = 10.pow(na, B)
   while true
-    qa2 = (qa2 * x + qa) % A
-    qb2 = (qb2 * x + qb) % B
-    qm2 = (qm2 * x + qm) % MOD
-    return [list_all, list_non_zero_b, is_non_zero_b] if used_qb2s[qa]
+    qb2 = (qb2 * xb + qb) % B
+    return [count_all, count_non_zero_b, is_non_zero_b] if used_qb2s[qa]
     used_qb2s[qb2] = true
 
-    list_all << qm2
-    list_non_zero_b << qm2 if qb2 != 0
+    count_all += 1
+    count_non_zero_b += 1 if qb2 != 0
     is_non_zero_b << i if qb2 != 0
     i += 1
   end
@@ -74,13 +71,13 @@ def calc
   pp(na:, qa:, qb:, qm:) if $debug
   return -1 if na == nil
 
-  list_all, list_non_zero_b, is_non_zero_b = list_divide_by_b(na, qa, qb, qm)
-  pp(list_all: list_all[..10], list_non_zero_b: list_non_zero_b[..10], is_non_zero_b: is_non_zero_b[..10]) if $debug
+  count_all, count_non_zero_b, is_non_zero_b = list_divide_by_b(na, qa, qb, qm)
+  pp(count_all:, count_non_zero_b:, is_non_zero_b: is_non_zero_b[..10]) if $debug
   # pp(list_all:, list_non_zero_b:, is_non_zero_b:) if $debug
-  return -1 if list_non_zero_b.length == 0
+  return -1 if count_non_zero_b == 0
 
-  l1 = list_all.length
-  l2 = list_non_zero_b.length
+  l1 = count_all
+  l2 = count_non_zero_b
   pp(l1:, l2:) if $debug
 
   l = na * ((K / l2) * l1 + is_non_zero_b[K % l2])
