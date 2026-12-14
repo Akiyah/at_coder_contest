@@ -78,7 +78,8 @@ def calc
   l2 = count_non_zero_b
   pp(l1:, l2:) if $debug
 
-  l = na * ((K / l2) * l1 + is_non_zero_b[K % l2])
+  k = K - 1
+  l = na * ((k / l2) * l1 + is_non_zero_b[k % l2] + 1)
   pp(l:) if $debug
   (10.pow(l, MOD) - 1) % MOD
 end
