@@ -28,7 +28,7 @@ def calc
   x = 0
   k = 0
   qas = {}
-  1000.times do |i|
+  10000.times do |i|
     x = x * 10 + 9
     # pp(i:, 'x % A': x % A, 'x % B': x % B, x:) if $debug
     # pp(i:, 'x % A': x % A, 'qas[x % A]': qas[x % A],  'x % B': x % B) if $debug
