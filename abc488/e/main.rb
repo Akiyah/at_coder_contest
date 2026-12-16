@@ -19,11 +19,24 @@ $debug = !ARGV[0].nil?
 N, K = STDIN.gets.chomp.split.map(&:to_i)
 AS = STDIN.gets.chomp.split.map(&:to_i)
 
-xs = []
-(0...N).each do |l|
-  (l...N).each do |r|
-    xs << AS[l..r].sum / (r - l + 1)
+
+
+
+def calc_one(as, u) # 平均がu以下の範囲の数を数える
+  k = 0
+  (0...N).each do |l|
+    (l...N).each do |r|
+      k += 1 if AS[l..r].sum / (r - l + 1) <= u
+    end
   end
+  k
 end
 
-puts xs.sort[K - 1]
+def calc
+  as = AS.sort
+
+  (1..(10 ** 9)).bsearch { |u| K <= calc_one(as, u) }
+end
+
+
+puts calc()
