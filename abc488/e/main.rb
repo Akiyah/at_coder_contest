@@ -8,6 +8,7 @@
 # require "ac-library-rb/priority_queue"
 # require "ac-library-rb/segtree"
 # require "ac-library-rb/dsu"
+require "ac-library-rb/fenwick_tree"
 
 # pq = AcLibraryRb::PriorityQueue.new
 
@@ -19,31 +20,40 @@ $debug = !ARGV[0].nil?
 N, K = STDIN.gets.chomp.split.map(&:to_i)
 AS = STDIN.gets.chomp.split.map(&:to_i)
 
+pp(N:, K:, AS:) if $debug
 
 
+def calc_one(u) # 平均がu以下の範囲の数を数える
 
-def calc_one(as, u) # 平均がu以下の範囲の数を数える
-  k = 0
-  r = N - 1
-  (0...N).each do |l|
-    return k if r < l
-    while u < as[l..r].sum / (r - l + 1)
-      r -= 1
-      return k if r < l
-    end
-    k += r - l + 1
-    pp('as[l..r]' => as[l..r]) if $debug
+  t = 0
+  ts = [0]
+  AS.each.with_index do |a, i|
+    t += a - (u + 1)
+    ts << t
   end
-  k
+  pp(ts:) if $debug
+
+  tis = ts.map.with_index { |t, i| [t, i] }.sort_by { |t, i| [-t, -i] }
+  pp(tis:) if $debug
+
+  fw = AcLibraryRb::FenwickTree.new(N + 1)
+
+  ans = 0
+  tis.each do |t, i|
+    d = fw.sum(0, i)
+    ans += d
+    pp(t:, i:, d:, ans:) if $debug
+    fw.add(i, 1)
+  end
+
+  ans
 end
 
 def calc
-  as = AS.sort
-  pp(as:) if $debug
-
-  (1..(10 ** 9)).bsearch do|u|
+  m = AS.max
+  (1..m).bsearch do|u|
     pp(u:) if $debug
-    k = calc_one(as, u)
+    k = calc_one(u)
     pp(u:, k:, 'K <= k' => (K <= k)) if $debug
     K <= k
   end
