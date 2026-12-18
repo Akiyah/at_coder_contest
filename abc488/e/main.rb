@@ -39,23 +39,23 @@ def calc_one(u) # 平均がu以下の範囲の数を数える
   fw = AcLibraryRb::FenwickTree.new(N + 1)
 
   ans = 0
-  tis.each do |t, i|
+  tis.each.with_index do |(t, i), j| # N + 1 回繰り返す。最大で 0+1+...+N = N * (N + 1) / 2
     d = fw.sum(0, i)
     ans += d
+    return true if K <= ans
+    return false if ans + (N * (N + 1) / 2 - j * (j + 1) / 2) < K
     pp(t:, i:, d:, ans:) if $debug
     fw.add(i, 1)
   end
 
-  ans
+  false
 end
 
 def calc
   m = AS.max
   (1..m).bsearch do|u|
     pp(u:) if $debug
-    k = calc_one(u)
-    pp(u:, k:, 'K <= k' => (K <= k)) if $debug
-    K <= k
+    calc_one(u)
   end
 end
 
