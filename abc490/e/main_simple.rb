@@ -21,16 +21,17 @@ AS = STDIN.gets.chomp.split.map(&:to_i)
 
 
 def calc_1(as, i)
-  r = 0
-  while 0 < as[i]
-    r += 1
+  a_i = as[i]
 
-    (i...([i + K, N].min)).each do |k|
-      break if as[k] == 0
-      as[k] -= 1
-    end
-  end
-  r
+  return 0 if a_i == 0
+
+  m = [i + K, N].min
+  j0 = ((i + 1)...m).find { |j| as[j] < a_i }
+  pp(j0:) if $debug
+
+  j1 = j0 || m
+  (i...j1).each { |j| as[j] -= a_i }
+  1
 end
 
 
