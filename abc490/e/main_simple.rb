@@ -40,7 +40,10 @@ def calc
   r = 0
 
   N.times do |i|
+    pp(i:) if $debug
+    pp(as:) if $debug
     r += calc_1(as, i)
+    pp(r:, as:) if $debug
   end
 
   r
