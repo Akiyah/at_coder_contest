@@ -16,11 +16,28 @@
 
 $debug = !ARGV[0].nil?
 
-# N = STDIN.gets.chomp.to_i
-# N, A, X, Y = STDIN.gets.chomp.split.map(&:to_i)
-# AS = (1..N).map do
-#   STDIN.gets.chomp.to_i
-#   STDIN.gets.chomp.split.map(&:to_i)
-# end
+S = STDIN.gets.chomp
+B = STDIN.gets.chomp.to_i
 
 
+
+def calc
+  ss = S.chars.sort
+  l = ss.length
+  dss = []
+  ss.permutation(l).each do |cs|
+    ds = cs.join('').to_i(B)
+    if ds.to_s.chars.sort == ss
+      dss << ds
+    end
+  end
+
+  dss.uniq.sort
+end
+
+
+
+rs = calc
+rs.each do |r|
+  puts r
+end
